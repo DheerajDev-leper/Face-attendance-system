@@ -31,8 +31,10 @@ class Face_RecognitionApp:
         self.root.resizable(False, False)
 
         try:
-            self.root.iconbitmap("logos/icon.ico")
-        except:
+            icon = os.path.join(self.base_dir, "logos", "icon.ico")
+            if os.path.exists(icon):
+                self.root.iconbitmap(icon)
+        except Exception:
             pass
 
         self.base_dir = os.path.dirname(os.path.abspath(__file__))

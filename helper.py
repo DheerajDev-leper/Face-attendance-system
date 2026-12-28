@@ -1,5 +1,6 @@
 from tkinter import *
 from PIL import Image, ImageTk
+from config import resource_path
 
 
 class helper:
@@ -31,7 +32,7 @@ class helper:
 
         # ---------- IMAGE ----------
         try:
-            img = Image.open("logos/help.png")
+            img = Image.open(resource_path("logos", "help.png"))
             img = img.resize((170, 170), Image.Resampling.LANCZOS)
             self.photo = ImageTk.PhotoImage(img)
         except:

@@ -4,6 +4,7 @@ from tkinter import messagebox
 import cv2
 import os
 import numpy as np
+from config import resource_path
 
 
 class Train:
@@ -22,7 +23,7 @@ class Train:
         ).place(x=0, y=0, width=1530, height=45)
 
         # ================= TOP IMAGE =================
-        img_top = Image.open(r"logos\training.png").resize((1530, 325), Image.Resampling.LANCZOS)
+        img_top = Image.open(resource_path("logos", "training.png")).resize((1530, 325), Image.Resampling.LANCZOS)
         self.photoimg_top = ImageTk.PhotoImage(img_top)
         Label(self.root, image=self.photoimg_top).place(x=0, y=45, width=1530, height=325)
 
@@ -38,13 +39,13 @@ class Train:
         ).place(x=0, y=350, width=1530, height=70)
 
         # ================= BOTTOM IMAGE =================
-        img_bottom = Image.open(r"logos\training.png").resize((1530, 380), Image.Resampling.LANCZOS)
+        img_bottom = Image.open(resource_path("logos", "training.png")).resize((1530, 380), Image.Resampling.LANCZOS)
         self.photoimg_bottom = ImageTk.PhotoImage(img_bottom)
         Label(self.root, image=self.photoimg_bottom).place(x=0, y=410, width=1530, height=380)
 
     # ================= TRAINING =================
     def train_classifier(self):
-        data_dir = "data"
+        data_dir = resource_path("data")
 
         if not os.path.exists(data_dir):
             messagebox.showerror("Error", "Data folder not found.\nCapture face samples first.")
@@ -87,7 +88,7 @@ class Train:
         try:
             recognizer = cv2.face.LBPHFaceRecognizer_create()
             recognizer.train(faces, ids)
-            recognizer.write("classifier.xml")
+            recognizer.write(resource_path("classifier.xml"))
 
             cv2.destroyAllWindows()
             messagebox.showinfo("Success", "Training completed successfully!")

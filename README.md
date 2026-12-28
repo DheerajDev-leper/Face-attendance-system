@@ -91,11 +91,20 @@ CREATE DATABASE face_recog;
 
 ### 4️⃣ Configure Database Credentials
 
-Update `config.py` with your local MySQL credentials:
+Set MySQL credentials with environment variables (or update `config.py`):
+
+```powershell
+$env:FACE_DB_HOST="localhost"
+$env:FACE_DB_PORT="3306"
+$env:FACE_DB_USER="root"
+$env:FACE_DB_PASSWORD="your_password"
+$env:FACE_DB_NAME="face_recog"
+```
 
 ```python
 DB_CONFIG = {
     "host": "localhost",
+    "port": 3306,
     "user": "root",
     "password": "your_password_here",
     "database": "face_recog"

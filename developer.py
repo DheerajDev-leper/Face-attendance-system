@@ -1,5 +1,6 @@
 from tkinter import *
 from PIL import Image, ImageTk
+from config import resource_path
 
 
 class developer:
@@ -24,7 +25,7 @@ class developer:
 
     # ================= BACKGROUND =================
     def _create_background(self):
-        img = Image.open(r"logos\detector.png")
+        img = Image.open(resource_path("logos", "detector.png"))
         img = img.resize((1530, 750), Image.Resampling.LANCZOS)
         self.bg_photo = ImageTk.PhotoImage(img)
 

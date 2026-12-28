@@ -3,6 +3,7 @@ from PIL import Image, ImageTk
 from tkinter import ttk, messagebox, filedialog
 import csv
 from datetime import datetime
+from config import resource_path
 
 
 class Attendance:
@@ -33,14 +34,14 @@ class Attendance:
         self._load_table()
 
     def _load_header(self):
-        img = Image.open(r"logos\image.png").resize((510, 130), Image.Resampling.LANCZOS)
+        img = Image.open(resource_path("logos", "image.png")).resize((510, 130), Image.Resampling.LANCZOS)
         self.header_photo = ImageTk.PhotoImage(img)
 
         for i in range(3):
             Label(self.root, image=self.header_photo).place(x=510 * i, y=0, width=510, height=130)
 
     def _load_background(self):
-        bg = Image.open(r"logos\10450447.png").resize((1530, 660), Image.Resampling.LANCZOS)
+        bg = Image.open(resource_path("logos", "10450447.png")).resize((1530, 660), Image.Resampling.LANCZOS)
         self.bg_photo = ImageTk.PhotoImage(bg)
 
         bg_label = Label(self.root, image=self.bg_photo)
@@ -65,7 +66,7 @@ class Attendance:
         )
         left.place(x=10, y=10, width=740, height=570)
 
-        img = Image.open(r"logos\image.png").resize((730, 130), Image.Resampling.LANCZOS)
+        img = Image.open(resource_path("logos", "image.png")).resize((730, 130), Image.Resampling.LANCZOS)
         self.left_img = ImageTk.PhotoImage(img)
         Label(left, image=self.left_img).place(x=2, y=0, width=730, height=130)
 
@@ -162,9 +163,14 @@ class Attendance:
         try:
             with open(file, newline="", encoding="utf-8") as f:
                 reader = csv.reader(f)
-                for row in reader:
-                    if row not in self.data:
+                for index, row in enumerate(reader):
+                    if index == 0 and len(row) == 7 and row[0].lower() in ("id", "attendance id"):
+                        continue
+                    if len(row) == 7 and row not in self.data:
                         self.data.append(row)
+            if not self.data:
+                messagebox.showwarning("No Data", "The selected CSV has no valid attendance rows")
+                return
             self.fetchData()
         except Exception as e:
             messagebox.showerror("Error", str(e))
@@ -180,7 +186,9 @@ class Attendance:
             return
 
         with open(file, "w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerows(self.data)
+            writer = csv.writer(f)
+            writer.writerow(("ID", "Roll", "Name", "Department", "Time", "Date", "Status"))
+            writer.writerows(self.data)
 
         messagebox.showinfo("Success", "Data exported successfully")
 
@@ -213,7 +221,23 @@ class Attendance:
         self._set_current_datetime()
 
     def update_data(self):
-        messagebox.showinfo("Update", "Connect this with database if required")
+        item = self.table.focus()
+        if not item:
+            messagebox.showwarning("No Selection", "Select a row to update")
+            return
+        row = [
+            self.var_att_id.get().strip(), self.var_roll.get().strip(),
+            self.var_name.get().strip(), self.var_dep.get().strip(),
+            self.var_time.get().strip(), self.var_date.get().strip(),
+            self.var_status.get()
+        ]
+        if any(not value or value == "Status" for value in row):
+            messagebox.showerror("Error", "Fill all attendance fields")
+            return
+        values = tuple(row)
+        self.table.item(item, values=values)
+        index = self.table.index(item)
+        self.data[index] = row
 
 
 if __name__ == "__main__":
